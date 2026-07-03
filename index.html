@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SETES · Sistema de Gestión</title>
+
+<!-- Tabler Core -->
+<link href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css" rel="stylesheet">
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+<style>
+  :root {
+    --setes-primary: #1d2b53;
+    --setes-accent: #2563eb;
+    --setes-gold: #b08d57;
+  }
+  body { background-color: #f1f5f9; }
+
+  /* ===== Pantallas ===== */
+  .screen { display:none; }
+  .screen.active { display:block; animation: fade .25s ease; }
+  @keyframes fade { from{opacity:0; transform:translateY(6px);} to{opacity:1;transform:none;} }
+
+  /* ===== LOGIN ===== */
+  #screen-login.active { display:flex; }
+  #screen-login {
+    min-height:100vh; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 20% 20%, #243b6b 0%, #16213e 45%, #0d1424 100%);
+  }
+  .login-card { width:100%; max-width:410px; border:0; border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.45); overflow:hidden; }
+  .login-head { background: linear-gradient(135deg,var(--setes-accent),var(--setes-primary)); padding:2.2rem 1.5rem 1.6rem; text-align:center; color:#fff; border-bottom:3px solid var(--setes-gold); }
+  .login-logo { width:64px; height:64px; border-radius:16px; background:rgba(255,255,255,.14); display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.3); margin-bottom:.7rem; }
+  .login-logo .lucide { width:34px; height:34px; }
+  .brand-title { font-weight:800; letter-spacing:4px; font-size:1.8rem; }
+  .brand-sub { font-size:.66rem; letter-spacing:1.5px; color:var(--setes-gold); }
+
+  /* ===== HUB ===== */
+  #screen-hub {
+    min-height:100vh;
+    background: radial-gradient(circle at 80% 10%, #243b6b 0%, #16213e 50%, #0d1424 100%);
+    color:#fff;
+  }
+  .module-tile {
+    border:0; border-radius:20px; cursor:pointer; overflow:hidden;
+    background:#fff; transition:.22s; height:100%;
+  }
+  .module-tile:hover { transform:translateY(-6px); box-shadow:0 22px 50px rgba(0,0,0,.4); }
+  .module-tile .tile-ico { width:78px; height:78px; border-radius:18px; display:flex; align-items:center; justify-content:center; color:#fff; }
+  .module-tile .tile-ico .lucide { width:38px; height:38px; }
+
+  /* ===== APP ===== */
+  .navbar-brand-text { font-weight:700; letter-spacing:2px; font-size:1.35rem; color:#fff !important; }
+  .navbar-brand-text small { display:block; font-size:.62rem; letter-spacing:1px; font-weight:400; color:var(--setes-gold) !important; margin-top:-2px; }
+  .navbar.navbar-dark { background: linear-gradient(90deg, var(--setes-primary) 0%, #16213e 100%); border-bottom:3px solid var(--setes-gold); }
+  .setes-logo { width:42px; height:42px; border-radius:10px; background: linear-gradient(135deg, var(--setes-accent), var(--setes-primary)); display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .nav-link.active-module { background: rgba(255,255,255,.12); border-radius:8px; }
+  .stat-card { border:0; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); transition:.2s; }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.10); }
+  .icon-box { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .card { border:0; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.07); }
+  .card-header { border-bottom:1px solid #eef1f6; background:transparent; }
+  .table thead th { text-transform:uppercase; font-size:.7rem; letter-spacing:.5px; color:#6b7990; }
+  .empty-mini { text-align:center; padding:2.5rem 1rem; color:#9aa7b8; }
+  .lucide { width:1em; height:1em; vertical-align:-.125em; }
+  .module-section { display:none; }
+  .module-section.active { display:block; animation: fade .25s ease; }
+  .client-card { cursor:pointer; transition:.15s; }
+  .client-card:hover { border-color: var(--setes-accent)!important; box-shadow:0 4px 14px rgba(37,99,235,.12); }
+  .avatar-init { background: linear-gradient(135deg,var(--setes-accent),var(--setes-primary)); color:#fff; }
+  .stock-low { color:#d63939; font-weight:600; }
+  .stock-ok { color:#2fb344; font-weight:600; }
+  .footer-setes { color:#8b98ab; font-size:.8rem; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================= -->
+<!-- PANTALLA 1 · LOGIN                                             -->
+<!-- ============================================================= -->
+<div id="screen-login" class="screen active">
+  <div class="card login-card">
+    <div class="login-head">
+      <div class="login-logo"><i data-lucide="hexagon"></i></div>
+      <div class="brand-title">SETES</div>
+      <div class="brand-sub">SISTEMA EMPRESARIAL DE GESTIÓN</div>
+    </div>
+    <div class="card-body p-4">
+      <h3 class="text-center mb-1">Bienvenido</h3>
+      <p class="text-center text-secondary mb-4">Inicie sesión para continuar</p>
+      <form onsubmit="doLogin(event)">
+        <div class="mb-3">
+          <label class="form-label">Usuario</label>
+          <div class="input-icon">
+            <span class="input-icon-addon"><i data-lucide="user"></i></span>
+            <input class="form-control" placeholder="usuario@setes.com" value="admin">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Contraseña</label>
+          <div class="input-icon">
+            <span class="input-icon-addon"><i data-lucide="lock"></i></span>
+            <input type="password" class="form-control" placeholder="••••••••" value="123456">
+          </div>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" checked>
+          <span class="form-check-label">Recordar sesión</span>
+        </div>
+        <button class="btn btn-primary w-100" type="submit"><i data-lucide="log-in" class="me-1"></i> Ingresar</button>
+      </form>
+    </div>
+    <div class="card-footer text-center text-secondary small bg-transparent border-0 pb-3">
+      Demo · El acceso aún no está conectado a un backend
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- PANTALLA 2 · HUB DE MÓDULOS                                    -->
+<!-- ============================================================= -->
+<div id="screen-hub" class="screen">
+  <div class="container-xl py-5">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div class="d-flex align-items-center gap-2">
+        <div class="setes-logo"><i data-lucide="hexagon"></i></div>
+        <div>
+          <div class="brand-title" style="font-size:1.4rem;line-height:1">SETES</div>
+          <div class="brand-sub">SISTEMA EMPRESARIAL DE GESTIÓN</div>
+        </div>
+      </div>
+      <button class="btn btn-outline-light" onclick="logout()"><i data-lucide="log-out" class="me-1"></i> Salir</button>
+    </div>
+
+    <div class="text-center my-5">
+      <h1 class="text-white mb-1">Seleccione un módulo</h1>
+      <p class="text-white-50">Acceda a la gestión de inventario o al registro de mantenimientos</p>
+    </div>
+
+    <div class="row justify-content-center g-4 pb-5">
+      <div class="col-md-5 col-lg-4">
+        <div class="card module-tile text-center" onclick="enterApp('inventario')">
+          <div class="card-body p-4">
+            <div class="tile-ico mx-auto mb-3" style="background:linear-gradient(135deg,#2563eb,#1d2b53)"><i data-lucide="package"></i></div>
+            <h2 class="mb-1">Inventario</h2>
+            <p class="text-secondary mb-3">Categorías y artículos dinámicos, control de stock y alertas.</p>
+            <span class="badge bg-blue-lt"><i data-lucide="layers" class="me-1"></i><span id="tile-items">0</span> artículos</span>
+            <div class="mt-3 text-primary fw-semibold">Entrar <i data-lucide="arrow-right"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-4">
+        <div class="card module-tile text-center" onclick="enterApp('mantenimiento')">
+          <div class="card-body p-4">
+            <div class="tile-ico mx-auto mb-3" style="background:linear-gradient(135deg,#e8590c,#b08d57)"><i data-lucide="wrench"></i></div>
+            <h2 class="mb-1">Mantenimiento</h2>
+            <p class="text-secondary mb-3">Clientes y mantenimientos que descuentan insumos del inventario.</p>
+            <span class="badge bg-orange-lt"><i data-lucide="users" class="me-1"></i><span id="tile-clients">0</span> clientes</span>
+            <div class="mt-3 text-primary fw-semibold">Entrar <i data-lucide="arrow-right"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- PANTALLA 3 · APLICACIÓN                                        -->
+<!-- ============================================================= -->
+<div id="screen-app" class="screen">
+  <header class="navbar navbar-expand-md navbar-dark sticky-top d-print-none">
+    <div class="container-xl">
+      <div class="navbar-brand d-flex align-items-center gap-2 pe-0">
+        <div class="setes-logo"><i data-lucide="hexagon"></i></div>
+        <div class="navbar-brand-text">SETES<small>SISTEMA EMPRESARIAL DE GESTIÓN</small></div>
+      </div>
+
+      <div class="navbar-nav flex-row order-md-last ms-auto align-items-center gap-1">
+        <a href="#" class="nav-link px-3" data-module="inventario"><i data-lucide="package" class="me-1"></i> Inventario</a>
+        <a href="#" class="nav-link px-3" data-module="mantenimiento"><i data-lucide="wrench" class="me-1"></i> Mantenimiento</a>
+        <button class="btn btn-outline-light btn-sm ms-2" onclick="goHub()"><i data-lucide="grid-3x3" class="me-1"></i> Módulos</button>
+        <button class="btn btn-ghost-light btn-sm" onclick="logout()" title="Salir"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <div class="page-body mt-3">
+      <div class="container-xl">
+
+        <!-- ===== INVENTARIO ===== -->
+        <section id="module-inventario" class="module-section">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div><h2 class="mb-0">Inventario</h2><div class="text-secondary">Gestión de categorías y artículos</div></div>
+            <div class="btn-list">
+              <button class="btn btn-outline-primary" onclick="openCategoryModal()"><i data-lucide="folder-plus" class="me-1"></i> Nueva categoría</button>
+              <button class="btn btn-primary" onclick="openItemModal()"><i data-lucide="plus" class="me-1"></i> Nuevo artículo</button>
+            </div>
+          </div>
+
+          <div class="row row-cards g-3 mb-3">
+            <div class="col-sm-4">
+              <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:#e7efff;color:#2563eb;"><i data-lucide="layers"></i></div>
+                <div><div class="h2 mb-0" id="kpi-cats">0</div><div class="text-secondary small">Categorías</div></div>
+              </div></div>
+            </div>
+            <div class="col-sm-4">
+              <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:#e6f7ee;color:#2fb344;"><i data-lucide="package"></i></div>
+                <div><div class="h2 mb-0" id="kpi-items">0</div><div class="text-secondary small">Artículos</div></div>
+              </div></div>
+            </div>
+            <div class="col-sm-4">
+              <div class="card stat-card"><div class="card-body d-flex align-items-center gap-3">
+                <div class="icon-box" style="background:#fdeee7;color:#e8590c;"><i data-lucide="alert-triangle"></i></div>
+                <div><div class="h2 mb-0" id="kpi-low">0</div><div class="text-secondary small">Stock bajo (≤ 5)</div></div>
+              </div></div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-3">
+              <div class="card">
+                <div class="card-header"><h3 class="card-title"><i data-lucide="layers" class="me-2"></i>Categorías</h3></div>
+                <div class="list-group list-group-flush" id="cat-list"></div>
+              </div>
+            </div>
+            <div class="col-lg-9">
+              <div class="card">
+                <div class="card-header d-flex align-items-center">
+                  <h3 class="card-title mb-0"><i data-lucide="package" class="me-2"></i>Artículos</h3>
+                  <div class="ms-auto" style="max-width:280px">
+                    <div class="input-icon">
+                      <span class="input-icon-addon"><i data-lucide="search"></i></span>
+                      <input id="item-search" class="form-control" placeholder="Buscar artículo…" oninput="renderItems()">
+                    </div>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table card-table table-vcenter">
+                    <thead><tr><th>Artículo</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-end">Stock</th><th></th></tr></thead>
+                    <tbody id="item-list"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== MANTENIMIENTO (CLIENTES) ===== -->
+        <section id="module-mantenimiento" class="module-section">
+          <div id="clients-view">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div><h2 class="mb-0">Mantenimiento</h2><div class="text-secondary">Clientes y registro de mantenimientos</div></div>
+              <button class="btn btn-primary" onclick="openClientModal()"><i data-lucide="user-plus" class="me-1"></i> Nuevo cliente</button>
+            </div>
+            <div class="row row-cards g-3" id="client-grid"></div>
+          </div>
+          <div id="client-detail" style="display:none"></div>
+        </section>
+
+        <footer class="text-center my-4 footer-setes">
+          SETES · Sistema Empresarial de Gestión &copy; <span id="year"></span> — Datos guardados localmente en este navegador.
+        </footer>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============== MODALES =============== -->
+
+<!-- Categoria -->
+<div class="modal modal-blur fade" id="modal-category" tabindex="-1">
+  <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Nueva categoría</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cat-id">
+      <label class="form-label">Nombre de la categoría</label>
+      <input class="form-control mb-3" id="cat-name" placeholder="Ej: Repuestos eléctricos">
+      <label class="form-label">Color</label>
+      <select class="form-select" id="cat-color">
+        <option value="blue">Azul</option><option value="green">Verde</option><option value="purple">Morado</option>
+        <option value="orange">Naranja</option><option value="red">Rojo</option><option value="cyan">Cian</option><option value="yellow">Amarillo</option>
+      </select>
+    </div>
+    <div class="modal-footer"><button class="btn" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveCategory()">Guardar</button></div>
+  </div></div>
+</div>
+
+<!-- Articulo -->
+<div class="modal modal-blur fade" id="modal-item" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Nuevo artículo</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="item-id">
+      <div class="mb-3"><label class="form-label">Nombre</label><input class="form-control" id="item-name" placeholder="Ej: Cable UTP Cat6"></div>
+      <div class="row g-2">
+        <div class="col-12 mb-3"><label class="form-label">Categoría</label><select class="form-select" id="item-cat"></select></div>
+        <div class="col-6 mb-3"><label class="form-label">Precio unitario</label><div class="input-group"><span class="input-group-text">$</span><input type="number" min="0" step="0.01" class="form-control" id="item-price" value="0"></div></div>
+        <div class="col-6 mb-3"><label class="form-label">Stock</label><input type="number" min="0" class="form-control" id="item-stock" value="0"></div>
+      </div>
+      <div class="mb-1"><label class="form-label">Unidad</label><input class="form-control" id="item-unit" placeholder="Ej: unidad, metro, litro"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveItem()">Guardar</button></div>
+  </div></div>
+</div>
+
+<!-- Cliente -->
+<div class="modal modal-blur fade" id="modal-client" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Nuevo cliente</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="client-id">
+      <div class="mb-3"><label class="form-label">Nombre / Razón social</label><input class="form-control" id="client-name" placeholder="Ej: Comercial Andina S.A."></div>
+      <div class="row g-2">
+        <div class="col-6 mb-3"><label class="form-label">Identificación / RUC</label><input class="form-control" id="client-doc"></div>
+        <div class="col-6 mb-3"><label class="form-label">Teléfono</label><input class="form-control" id="client-phone"></div>
+      </div>
+      <div class="mb-3"><label class="form-label">Correo</label><input class="form-control" id="client-email"></div>
+      <div class="mb-1"><label class="form-label">Dirección</label><input class="form-control" id="client-address"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveClient()">Guardar</button></div>
+  </div></div>
+</div>
+
+<!-- Mantenimiento -->
+<div class="modal modal-blur fade" id="modal-maint" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title"><i data-lucide="wrench" class="me-2"></i>Nuevo mantenimiento</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <div class="row g-2">
+        <div class="col-md-8 mb-3"><label class="form-label">Descripción del trabajo</label><input class="form-control" id="m-desc" placeholder="Ej: Mantenimiento preventivo de red"></div>
+        <div class="col-md-4 mb-3"><label class="form-label">Fecha</label><input type="date" class="form-control" id="m-date"></div>
+        <div class="col-md-8 mb-3"><label class="form-label">Técnico responsable</label><input class="form-control" id="m-tech"></div>
+        <div class="col-md-4 mb-3"><label class="form-label">Mano de obra ($)</label><input type="number" min="0" step="0.01" class="form-control" id="m-labor" value="0"></div>
+      </div>
+
+      <label class="form-label mb-1"><i data-lucide="package" class="me-1"></i>Artículos del inventario utilizados</label>
+      <div class="card bg-light border-0 mb-2"><div class="card-body py-2">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-6"><label class="form-label small mb-1">Artículo</label><select class="form-select" id="m-item-sel"></select></div>
+          <div class="col-md-3"><label class="form-label small mb-1">Cantidad</label><input type="number" min="1" value="1" class="form-control" id="m-item-qty"></div>
+          <div class="col-md-3"><button class="btn btn-outline-primary w-100" onclick="addLineItem()"><i data-lucide="plus"></i> Agregar</button></div>
+        </div>
+      </div></div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-vcenter">
+          <thead><tr><th>Artículo</th><th class="text-end">Cant.</th><th class="text-end">P. Unit</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+          <tbody id="m-lines"></tbody>
+          <tfoot>
+            <tr><th colspan="3" class="text-end">Materiales</th><th class="text-end" id="m-mat-total">$0.00</th><th></th></tr>
+            <tr><th colspan="3" class="text-end">Total (materiales + mano de obra)</th><th class="text-end text-primary" id="m-grand-total">$0.00</th><th></th></tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="text-secondary small"><i data-lucide="info" class="me-1"></i>Al guardar, las cantidades se descontarán automáticamente del inventario.</div>
+    </div>
+    <div class="modal-footer"><button class="btn" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" onclick="saveMaintenance()"><i data-lucide="check" class="me-1"></i>Registrar mantenimiento</button></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/js/tabler.min.js"></script>
+<script>
+/* ============ ESTADO / PERSISTENCIA ============ */
+const DB_KEY = 'setes_db_v1';
+let db = load();
+
+function load(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(raw){ try { return JSON.parse(raw); } catch(e){} }
+  return seed();
+}
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function seed(){
+  const c1=uid(),c2=uid(),c3=uid();
+  return {
+    categories:[
+      {id:c1,name:'Repuestos eléctricos',color:'blue'},
+      {id:c2,name:'Redes y conectividad',color:'green'},
+      {id:c3,name:'Herramientas',color:'orange'},
+    ],
+    items:[
+      {id:uid(),name:'Cable UTP Cat6 (metro)',catId:c2,price:0.85,stock:120,unit:'metro'},
+      {id:uid(),name:'Conector RJ45',catId:c2,price:0.30,stock:300,unit:'unidad'},
+      {id:uid(),name:'Breaker 20A',catId:c1,price:6.50,stock:4,unit:'unidad'},
+      {id:uid(),name:'Cinta aislante',catId:c1,price:1.20,stock:45,unit:'rollo'},
+      {id:uid(),name:'Taladro percutor',catId:c3,price:89.00,stock:3,unit:'unidad'},
+    ],
+    clients:[
+      {id:uid(),name:'Comercial Andina S.A.',doc:'1790012345001',phone:'099-123-4567',email:'contacto@andina.com',address:'Av. Principal 123',maintenances:[]},
+    ],
+  };
+}
+
+/* ============ PANTALLAS / FLUJO ============ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  lucide.createIcons();
+}
+function doLogin(e){ e.preventDefault(); goHub(); }
+function goHub(){ updateTiles(); showScreen('screen-hub'); }
+function logout(){ showScreen('screen-login'); }
+function enterApp(module){
+  showScreen('screen-app');
+  activateModule(module);
+}
+function activateModule(m){
+  document.querySelectorAll('[data-module]').forEach(x=>x.classList.toggle('active-module', x.dataset.module===m));
+  document.querySelectorAll('.module-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('module-'+m).classList.add('active');
+  if(m==='mantenimiento') showClientsList();
+  refresh();
+}
+document.querySelectorAll('[data-module]').forEach(a=>{
+  a.addEventListener('click',e=>{ e.preventDefault(); activateModule(a.dataset.module); });
+});
+function updateTiles(){
+  document.getElementById('tile-items').textContent=db.items.length;
+  document.getElementById('tile-clients').textContent=db.clients.length;
+}
+
+/* ============ HELPERS ============ */
+const money = n => '$'+(Number(n)||0).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
+const catById = id => db.categories.find(c=>c.id===id);
+const itemById = id => db.items.find(i=>i.id===id);
+const clientById = id => db.clients.find(c=>c.id===id);
+function modal(id){ return bootstrap.Modal.getOrCreateInstance(document.getElementById(id)); }
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ============ CATEGORÍAS ============ */
+function openCategoryModal(id=null){
+  document.getElementById('cat-id').value=id||'';
+  const c=id?catById(id):null;
+  document.getElementById('cat-name').value=c?c.name:'';
+  document.getElementById('cat-color').value=c?c.color:'blue';
+  document.querySelector('#modal-category .modal-title').textContent=c?'Editar categoría':'Nueva categoría';
+  modal('modal-category').show();
+}
+function saveCategory(){
+  const id=document.getElementById('cat-id').value;
+  const name=document.getElementById('cat-name').value.trim();
+  const color=document.getElementById('cat-color').value;
+  if(!name) return alert('Ingrese un nombre.');
+  if(id){ const c=catById(id); c.name=name; c.color=color; }
+  else db.categories.push({id:uid(),name,color});
+  save(); modal('modal-category').hide(); refresh();
+}
+function deleteCategory(id){
+  if(db.items.some(i=>i.catId===id)) return alert('No se puede eliminar: hay artículos en esta categoría.');
+  if(!confirm('¿Eliminar esta categoría?')) return;
+  db.categories=db.categories.filter(c=>c.id!==id); save(); refresh();
+}
+function renderCategories(){
+  const el=document.getElementById('cat-list');
+  if(!db.categories.length){ el.innerHTML='<div class="empty-mini">Sin categorías</div>'; return; }
+  el.innerHTML=db.categories.map(c=>{
+    const count=db.items.filter(i=>i.catId===c.id).length;
+    return `<div class="list-group-item d-flex align-items-center">
+      <span class="badge bg-${c.color} me-2">&nbsp;</span>
+      <div class="flex-fill"><div class="fw-semibold">${esc(c.name)}</div><div class="text-secondary small">${count} artículo(s)</div></div>
+      <button class="btn btn-sm btn-ghost-secondary px-1" onclick="openCategoryModal('${c.id}')"><i data-lucide="pencil"></i></button>
+      <button class="btn btn-sm btn-ghost-danger px-1" onclick="deleteCategory('${c.id}')"><i data-lucide="trash-2"></i></button>
+    </div>`;
+  }).join('');
+}
+
+/* ============ ARTÍCULOS ============ */
+function fillCatSelect(sel){ sel.innerHTML=db.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(''); }
+function openItemModal(id=null){
+  if(!db.categories.length) return alert('Primero cree una categoría.');
+  fillCatSelect(document.getElementById('item-cat'));
+  document.getElementById('item-id').value=id||'';
+  const it=id?itemById(id):null;
+  document.getElementById('item-name').value=it?it.name:'';
+  document.getElementById('item-cat').value=it?it.catId:db.categories[0].id;
+  document.getElementById('item-price').value=it?it.price:0;
+  document.getElementById('item-stock').value=it?it.stock:0;
+  document.getElementById('item-unit').value=it?it.unit:'';
+  document.querySelector('#modal-item .modal-title').textContent=it?'Editar artículo':'Nuevo artículo';
+  modal('modal-item').show();
+}
+function saveItem(){
+  const id=document.getElementById('item-id').value;
+  const name=document.getElementById('item-name').value.trim();
+  const catId=document.getElementById('item-cat').value;
+  const price=parseFloat(document.getElementById('item-price').value)||0;
+  const stock=parseInt(document.getElementById('item-stock').value)||0;
+  const unit=document.getElementById('item-unit').value.trim()||'unidad';
+  if(!name) return alert('Ingrese el nombre del artículo.');
+  if(id){ Object.assign(itemById(id),{name,catId,price,stock,unit}); }
+  else db.items.push({id:uid(),name,catId,price,stock,unit});
+  save(); modal('modal-item').hide(); refresh();
+}
+function deleteItem(id){
+  if(!confirm('¿Eliminar este artículo?')) return;
+  db.items=db.items.filter(i=>i.id!==id); save(); refresh();
+}
+function renderItems(){
+  const q=(document.getElementById('item-search').value||'').toLowerCase();
+  const el=document.getElementById('item-list');
+  const list=db.items.filter(i=>i.name.toLowerCase().includes(q));
+  if(!list.length){ el.innerHTML='<tr><td colspan="5"><div class="empty-mini">No hay artículos.</div></td></tr>'; return; }
+  el.innerHTML=list.map(i=>{
+    const c=catById(i.catId);
+    const low=i.stock<=5;
+    return `<tr>
+      <td><div class="fw-semibold">${esc(i.name)}</div><div class="text-secondary small">${esc(i.unit)}</div></td>
+      <td>${c?`<span class="badge bg-${c.color}-lt">${esc(c.name)}</span>`:'<span class="text-secondary">—</span>'}</td>
+      <td class="text-end">${money(i.price)}</td>
+      <td class="text-end"><span class="${low?'stock-low':'stock-ok'}">${i.stock}</span>${low?' <i data-lucide="alert-triangle" class="text-warning"></i>':''}</td>
+      <td class="text-end">
+        <button class="btn btn-sm btn-ghost-secondary px-1" onclick="openItemModal('${i.id}')"><i data-lucide="pencil"></i></button>
+        <button class="btn btn-sm btn-ghost-danger px-1" onclick="deleteItem('${i.id}')"><i data-lucide="trash-2"></i></button>
+      </td></tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+/* ============ CLIENTES ============ */
+function openClientModal(id=null){
+  document.getElementById('client-id').value=id||'';
+  const c=id?clientById(id):null;
+  ['name','doc','phone','email','address'].forEach(f=>document.getElementById('client-'+f).value=c?c[f]||'':'');
+  document.querySelector('#modal-client .modal-title').textContent=c?'Editar cliente':'Nuevo cliente';
+  modal('modal-client').show();
+}
+function saveClient(){
+  const id=document.getElementById('client-id').value;
+  const data={};
+  ['name','doc','phone','email','address'].forEach(f=>data[f]=document.getElementById('client-'+f).value.trim());
+  if(!data.name) return alert('Ingrese el nombre del cliente.');
+  if(id){ Object.assign(clientById(id),data); }
+  else db.clients.push({id:uid(),...data,maintenances:[]});
+  save(); modal('modal-client').hide();
+  if(id && currentClientId===id) showClientDetail(id); else showClientsList();
+  refresh();
+}
+function deleteClient(id){
+  if(!confirm('¿Eliminar este cliente y todos sus mantenimientos?')) return;
+  db.clients=db.clients.filter(c=>c.id!==id); save(); showClientsList(); refresh();
+}
+function showClientsList(){
+  currentClientId=null;
+  document.getElementById('clients-view').style.display='';
+  document.getElementById('client-detail').style.display='none';
+  const grid=document.getElementById('client-grid');
+  if(!db.clients.length){ grid.innerHTML='<div class="col-12"><div class="empty-mini">No hay clientes registrados.</div></div>'; return; }
+  grid.innerHTML=db.clients.map(c=>{
+    const init=c.name.trim().slice(0,2).toUpperCase();
+    return `<div class="col-md-6 col-lg-4">
+      <div class="card client-card border" onclick="showClientDetail('${c.id}')">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <span class="avatar avatar-init me-2">${init}</span>
+            <div class="flex-fill"><div class="fw-bold">${esc(c.name)}</div><div class="text-secondary small">${esc(c.doc)||'Sin ID'}</div></div>
+          </div>
+          <div class="text-secondary small"><i data-lucide="phone" class="me-1"></i>${esc(c.phone)||'—'}</div>
+          <div class="text-secondary small"><i data-lucide="mail" class="me-1"></i>${esc(c.email)||'—'}</div>
+          <div class="mt-2"><span class="badge bg-blue-lt"><i data-lucide="wrench" class="me-1"></i>${c.maintenances.length} mantenimiento(s)</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+let currentClientId=null;
+function showClientDetail(id){
+  currentClientId=id;
+  const c=clientById(id);
+  document.getElementById('clients-view').style.display='none';
+  const el=document.getElementById('client-detail');
+  el.style.display='';
+  const totalSpent=c.maintenances.reduce((s,m)=>s+m.total,0);
+
+  el.innerHTML=`
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+      <button class="btn btn-ghost-secondary" onclick="showClientsList()"><i data-lucide="arrow-left"></i></button>
+      <div class="flex-fill"><h2 class="mb-0">${esc(c.name)}</h2><div class="text-secondary">${esc(c.doc)||'Sin identificación'}</div></div>
+      <button class="btn btn-outline-secondary" onclick="openClientModal('${c.id}')"><i data-lucide="pencil" class="me-1"></i>Editar</button>
+      <button class="btn btn-outline-danger" onclick="deleteClient('${c.id}')"><i data-lucide="trash-2" class="me-1"></i>Eliminar</button>
+      <button class="btn btn-primary" onclick="openMaintModal()"><i data-lucide="plus" class="me-1"></i>Nuevo mantenimiento</button>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-8"><div class="card"><div class="card-body">
+        <div class="row">
+          <div class="col-sm-6 mb-2"><div class="text-secondary small">Teléfono</div><div><i data-lucide="phone" class="me-1"></i>${esc(c.phone)||'—'}</div></div>
+          <div class="col-sm-6 mb-2"><div class="text-secondary small">Correo</div><div><i data-lucide="mail" class="me-1"></i>${esc(c.email)||'—'}</div></div>
+          <div class="col-12"><div class="text-secondary small">Dirección</div><div><i data-lucide="map-pin" class="me-1"></i>${esc(c.address)||'—'}</div></div>
+        </div>
+      </div></div></div>
+      <div class="col-md-4"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3">
+        <div class="icon-box" style="background:#e6f7ee;color:#2fb344;"><i data-lucide="dollar-sign"></i></div>
+        <div><div class="h2 mb-0">${money(totalSpent)}</div><div class="text-secondary small">Total facturado</div></div>
+      </div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title"><i data-lucide="wrench" class="me-2"></i>Historial de mantenimientos</h3></div>
+      <div id="maint-history"></div>
+    </div>`;
+
+  renderMaintHistory(c);
+  lucide.createIcons();
+}
+
+function renderMaintHistory(c){
+  const el=document.getElementById('maint-history');
+  if(!c.maintenances.length){ el.innerHTML='<div class="empty-mini">Aún no hay mantenimientos registrados.</div>'; return; }
+  const sorted=[...c.maintenances].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  el.innerHTML=sorted.map(m=>{
+    const lines=m.lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="text-end">${l.qty} ${esc(l.unit)}</td><td class="text-end">${money(l.price)}</td><td class="text-end">${money(l.qty*l.price)}</td></tr>`).join('');
+    return `<div class="border-bottom p-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <div class="flex-fill">
+          <div class="fw-bold">${esc(m.desc)}</div>
+          <div class="text-secondary small"><i data-lucide="calendar" class="me-1"></i>${esc(m.date)||'—'} &nbsp;·&nbsp; <i data-lucide="user" class="me-1"></i>${esc(m.tech)||'—'}</div>
+        </div>
+        <span class="badge bg-green-lt fs-3">${money(m.total)}</span>
+        <button class="btn btn-sm btn-ghost-danger" onclick="deleteMaintenance('${c.id}','${m.id}')"><i data-lucide="trash-2"></i></button>
+      </div>
+      ${m.lines.length?`<div class="table-responsive"><table class="table table-sm table-vcenter mb-1">
+        <thead><tr><th>Artículo</th><th class="text-end">Cant.</th><th class="text-end">P.Unit</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>${lines}</tbody>
+        <tfoot><tr><th colspan="3" class="text-end">Mano de obra</th><th class="text-end">${money(m.labor)}</th></tr></tfoot>
+      </table></div>`:`<div class="text-secondary small">Solo mano de obra: ${money(m.labor)}</div>`}
+    </div>`;
+  }).join('');
+}
+
+/* ============ MANTENIMIENTOS ============ */
+let lineItems=[];
+function openMaintModal(){
+  if(!db.items.length) return alert('No hay artículos en el inventario.');
+  lineItems=[];
+  document.getElementById('m-desc').value='';
+  document.getElementById('m-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('m-tech').value='';
+  document.getElementById('m-labor').value=0;
+  document.getElementById('m-labor').oninput=renderLines;
+  const sel=document.getElementById('m-item-sel');
+  sel.innerHTML=db.items.map(i=>`<option value="${i.id}">${esc(i.name)} — stock: ${i.stock}</option>`).join('');
+  renderLines();
+  modal('modal-maint').show();
+}
+function addLineItem(){
+  const itId=document.getElementById('m-item-sel').value;
+  const qty=parseInt(document.getElementById('m-item-qty').value)||0;
+  const it=itemById(itId);
+  if(!it||qty<1) return;
+  const existing=lineItems.find(l=>l.itemId===itId);
+  const already=existing?existing.qty:0;
+  if(qty+already>it.stock) return alert(`Stock insuficiente. Disponible: ${it.stock} ${it.unit}.`);
+  if(existing) existing.qty+=qty;
+  else lineItems.push({itemId:itId,name:it.name,unit:it.unit,price:it.price,qty});
+  document.getElementById('m-item-qty').value=1;
+  renderLines();
+}
+function removeLine(itemId){ lineItems=lineItems.filter(l=>l.itemId!==itemId); renderLines(); }
+function renderLines(){
+  const tb=document.getElementById('m-lines');
+  if(!lineItems.length){ tb.innerHTML='<tr><td colspan="5" class="text-center text-secondary py-2">Sin artículos agregados</td></tr>'; }
+  else tb.innerHTML=lineItems.map(l=>`<tr>
+    <td>${esc(l.name)}</td><td class="text-end">${l.qty} ${esc(l.unit)}</td><td class="text-end">${money(l.price)}</td>
+    <td class="text-end">${money(l.qty*l.price)}</td>
+    <td class="text-end"><button class="btn btn-sm btn-ghost-danger px-1" onclick="removeLine('${l.itemId}')"><i data-lucide="x"></i></button></td></tr>`).join('');
+  const mat=lineItems.reduce((s,l)=>s+l.qty*l.price,0);
+  const labor=parseFloat(document.getElementById('m-labor').value)||0;
+  document.getElementById('m-mat-total').textContent=money(mat);
+  document.getElementById('m-grand-total').textContent=money(mat+labor);
+  lucide.createIcons();
+}
+function saveMaintenance(){
+  const desc=document.getElementById('m-desc').value.trim();
+  if(!desc) return alert('Ingrese la descripción del trabajo.');
+  for(const l of lineItems){
+    const it=itemById(l.itemId);
+    if(!it||l.qty>it.stock) return alert(`Stock insuficiente para ${l.name}.`);
+  }
+  lineItems.forEach(l=>{ itemById(l.itemId).stock-=l.qty; });
+  const mat=lineItems.reduce((s,l)=>s+l.qty*l.price,0);
+  const labor=parseFloat(document.getElementById('m-labor').value)||0;
+  const c=clientById(currentClientId);
+  c.maintenances.push({
+    id:uid(), desc,
+    date:document.getElementById('m-date').value,
+    tech:document.getElementById('m-tech').value.trim(),
+    labor, lines:JSON.parse(JSON.stringify(lineItems)),
+    total:mat+labor
+  });
+  save(); modal('modal-maint').hide(); showClientDetail(currentClientId); refresh();
+}
+function deleteMaintenance(clientId,mId){
+  if(!confirm('¿Eliminar este mantenimiento? (El stock NO se restituye automáticamente)')) return;
+  const c=clientById(clientId);
+  c.maintenances=c.maintenances.filter(m=>m.id!==mId);
+  save(); showClientDetail(clientId); refresh();
+}
+
+/* ============ REFRESH GLOBAL ============ */
+function refresh(){
+  document.getElementById('kpi-cats').textContent=db.categories.length;
+  document.getElementById('kpi-items').textContent=db.items.length;
+  document.getElementById('kpi-low').textContent=db.items.filter(i=>i.stock<=5).length;
+  renderCategories();
+  renderItems();
+  lucide.createIcons();
+}
+
+document.getElementById('year').textContent=new Date().getFullYear();
+updateTiles();
+lucide.createIcons();
+</script>
+</body>
+</html>
